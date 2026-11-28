@@ -1,12 +1,20 @@
 <div class="card shadow mb-4">
   <div class="card-header py-3">Pagar cuotas del prestamo </div>
   <div class="card-body">
+    <?php if ($this->session->flashdata('msg_error')): ?>
+      <div class="alert alert-danger alert-dismissible fade show text-center" role="alert">
+        <?= html_escape($this->session->flashdata('msg_error')) ?>
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+    <?php endif ?>
 
     <?php echo form_open('admin/payments/ticket'); ?>
 
       <div class="form-row">
         <div class="form-group col-12 col-md-8">
-          <label class="small mb-1" for="exampleFormControlSelect2">Buscar cliente por DNI</label>
+          <label class="small mb-1" for="dni_c">Buscar cliente por DNI</label>
           <div class="input-group">
             <input type="text" id="dni_c" class="form-control">
             <input type="hidden" name="loan_id" id="loan_id">
@@ -22,26 +30,26 @@
 
       <div class="form-row">
         <div class="form-group col-12 col-md-4">
-          <label class="small mb-1" for="inputUsername">Dni</label>
+          <label class="small mb-1" for="dni_cst">Dni</label>
           <input class="form-control" id="dni_cst" type="text" disabled>
         </div>
         <div class="form-group col-12 col-md-4">
-          <label class="small mb-1" for="inputUsername">Nombre completo</label>
+          <label class="small mb-1" for="name_cst">Nombre completo</label>
           <input class="form-control" id="name_cst" name="name_cst" type="text" readonly>
         </div>
       </div>
 
       <div class="form-row">
         <div class="form-group col-12 col-md-4">
-          <label class="small mb-1" for="inputUsername">Monto prestado</label>
+          <label class="small mb-1" for="credit_amount">Monto prestado</label>
           <input class="form-control" id="credit_amount" type="text" disabled>
         </div>
         <div class="form-group col-12 col-md-4">
-          <label class="small mb-1" for="inputUsername">Forma de pago</label>
+          <label class="small mb-1" for="payment_m">Forma de pago</label>
           <input class="form-control" id="payment_m" type="text" disabled>
         </div>
         <div class="form-group col-12 col-md-4">
-          <label class="small mb-1" for="exampleFormControlTextarea1">Tipo moneda</label>
+          <label class="small mb-1" for="coin">Tipo moneda</label>
           <input class="form-control" id="coin" name="coin" type="text" readonly>
         </div>
       </div>
@@ -51,7 +59,7 @@
           <table class="table table-bordered" id="quotas" width="100%" cellspacing="0">
             <thead>
               <tr>
-                <th><input type="checkbox"></th>
+                <th><input type="checkbox" id="select_all_quotas"></th>
                 <th>N° cuota</th>
                 <th>Fecha de pago</th>
                 <th>Monto cuota</th>

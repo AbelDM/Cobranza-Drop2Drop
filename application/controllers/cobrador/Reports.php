@@ -37,9 +37,16 @@ class Reports extends CI_Controller {
 
   public function dates_pdf($coin_id, $start_d, $end_d)
   {
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $start_d) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $end_d)) {
+      show_error('Formato de fechas inválido. Debe ser YYYY-MM-DD.', 400);
+    }
+
     require_once APPPATH.'third_party/fpdf183/html_table.php';
 
-    $reportCoin = $this->reports_m->get_reportCoin($coin_id);
+    $reportCoin = $this->reports_m->get_reportCoin((int) $coin_id);
+    if (!$reportCoin) {
+      show_404();
+    }
 
     $pdf = new PDF();
     $pdf->AddPage('P','A4',0);
@@ -52,25 +59,23 @@ class Reports extends CI_Controller {
     $pdf->SetFont('Arial','',10);
     $html = '<table border="0">
     <tr>
-    <td width="110" height="30"><b>Fecha inicial:</b></td><td width="400" height="30">'.$start_d.'</td><td width="110" height="30"><b>Tipo moneda:</b></td><td width="55" height="30">'.$reportCoin->name.'('.$reportCoin->short_name.')</td>
+    <td width="110" height="30"><b>Fecha inicial:</b></td><td width="400" height="30">'.html_escape($start_d).'</td><td width="110" height="30"><b>Tipo moneda:</b></td><td width="55" height="30">'.html_escape($reportCoin->name).'('.html_escape($reportCoin->short_name).')</td>
     </tr>
     <tr>
-    <td width="110" height="30"><b>Fecha final:</b></td><td width="400" height="30">'.$end_d.'</td><td width="110" height="30"></td><td width="55" height="30"></td>
+    <td width="110" height="30"><b>Fecha final:</b></td><td width="400" height="30">'.html_escape($end_d).'</td><td width="110" height="30"></td><td width="55" height="30"></td>
     </tr>
     </table>';
 
     $pdf->WriteHTML($html);
 
-    // $reportsDates = $this->reports_m->get_reportDates(1,'2021-03-07','2021-05-13');
-    // print_r($reportsDates);
-    $reportsDates = $this->reports_m->get_reportDates($coin_id,$start_d,$end_d);
+    $reportsDates = $this->reports_m->get_reportDates((int) $coin_id, $start_d, $end_d);
 
     $pdf->Ln(7);
     $pdf->SetFont('Arial','',10);
     $html1 = '';
     $html1 .= '<table border="1">
     <tr>
-    <td width="80" height="30"><b>N'.utf8_decode("°").'Prest.</b></td><td width="100" height="30"><b>Fecha prest.</b></td><td width="120" height="30"><b>Monto prest.</b></td><td width="65" height="30"><b>Int. %</b></td><td width="65" height="30"><b>N'.utf8_decode("°").'cuot.</b></td><td width="90" height="30"><b>Modalidad</b></td><td width="100" height="30"><b>Total con Int.</b></td><td width="79" height="30"><b>Estado</b></td>
+    <td width="80" height="30"><b>N'.chr(176).'Prest.</b></td><td width="100" height="30"><b>Fecha prest.</b></td><td width="120" height="30"><b>Monto prest.</b></td><td width="65" height="30"><b>Int. %</b></td><td width="65" height="30"><b>N'.chr(176).'cuot.</b></td><td width="90" height="30"><b>Modalidad</b></td><td width="100" height="30"><b>Total con Int.</b></td><td width="79" height="30"><b>Estado</b></td>
     </tr>';
     $sum_m = 0; $sum_mi = 0;
     foreach ($reportsDates as $rd) {
@@ -78,7 +83,7 @@ class Reports extends CI_Controller {
       $sum_mi = $sum_mi + $rd->total_int;
       $html1 .= '
     <tr>
-    <td width="80" height="30">'.$rd->id.'</td><td width="100" height="30">'.$rd->date.'</td><td width="120" height="30">'.$rd->credit_amount.'</td><td width="65" height="30">'.$rd->interest_amount.'</td><td width="65" height="30">'.$rd->num_fee.'</td><td width="90" height="30">'.$rd->payment_m.'</td><td width="100" height="30">'.$rd->total_int.'</td><td width="79" height="30">'.($rd->status ? "Pendiente" : "Cancelado").'</td>
+    <td width="80" height="30">'.(int) $rd->id.'</td><td width="100" height="30">'.html_escape($rd->date).'</td><td width="120" height="30">'.html_escape($rd->credit_amount).'</td><td width="65" height="30">'.html_escape($rd->interest_amount).'</td><td width="65" height="30">'.(int) $rd->num_fee.'</td><td width="90" height="30">'.html_escape($rd->payment_m).'</td><td width="100" height="30">'.html_escape($rd->total_int).'</td><td width="79" height="30">'.($rd->status ? "Pendiente" : "Cancelado").'</td>
     </tr>';
     }
 
@@ -104,8 +109,10 @@ class Reports extends CI_Controller {
   {
     require_once APPPATH.'third_party/fpdf183/html_table.php';
 
-    $reportCst = $this->reports_m->get_reportLC($customer_id);
-    //print_r($reportCst[0]->customer_name);
+    $reportCst = $this->reports_m->get_reportLC((int) $customer_id);
+    if (empty($reportCst)) {
+      show_error('No existen préstamos registrados para este cliente.', 404);
+    }
 
     $pdf = new PDF();
     $pdf->AddPage('P','A4',0);
@@ -113,7 +120,7 @@ class Reports extends CI_Controller {
     $pdf->Ln(7);
     $pdf->Cell(0,0,'Historial #: - '.$reportCst[0]->customer_id,0,1,'C');
     $pdf->Ln(6);
-    $pdf->Cell(0,0,'Nombre del cliente - '.$reportCst[0]->customer_name,0,1,'C');
+    $pdf->Cell(0,0,'Nombre del cliente: '.$reportCst[0]->customer_name,0,1,'C');
     
     $pdf->Ln(8);
   
@@ -172,4 +179,4 @@ class Reports extends CI_Controller {
 }
 
 /* End of file Reports.php */
-/* Location: ./application/controllers/admin/Reports.php */
+/* Location: ./application/controllers/cobrador/Reports.php */

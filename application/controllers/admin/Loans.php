@@ -28,43 +28,51 @@ class Loans extends CI_Controller {
     $this->form_validation->set_rules($rules);
 
     if ($this->form_validation->run() == TRUE) {
+      $customer_id = (int) $this->input->post('customer_id');
+      $customer = $this->loans_m->get_customer_by_id($customer_id);
 
-      if ($this->input->post('payment_m') == 'DIARIO(LUNES A VIERNES)')
-        $p = 'P1DA';
-        if ($this->input->post('payment_m') == 'DIARIO(LUNES A SABADO)')
-        $p = 'P1DB';
-        if ($this->input->post('payment_m') == 'DIARIO(LUNES A DOMINGO)')
-        $p = 'P1DC';
-      if ($this->input->post('payment_m') == 'SEMANAL')
-        $p = 'P7D';
-      if ($this->input->post('payment_m') == 'QUINCENAL')
-        $p = 'P15D';
-      if ($this->input->post('payment_m') == 'MENSUAL')
-        $p = 'P1M';
-      
-      // definir periodo de fechas
-      $period = new DatePeriod( 
-                    new DateTime($this->input->post('date')), // Donde empezamos a contar el periodo
-                    new DateInterval($p), // Definimos el periodo a 1 día, 1mes
-                    $this->input->post('num_fee'), // Aplicamos el numero de repeticiones
-                    DatePeriod::EXCLUDE_START_DATE);
-
-      $num_quota = 1; 
-
-      foreach ($period as $date) {
-        //echo $date->format('Y-m-d');
-        $items[] = array(
-          'date' => $date->format('Y-m-d'),
-          'num_quota' => $num_quota++,
-          'fee_amount' => $this->input->post('fee_amount')
-        );
+      if (!$customer) {
+        $this->session->set_flashdata('msg_error', 'El cliente seleccionado no existe');
+        redirect('admin/loans/edit');
       }
 
-      $loan_data = $this->loans_m->array_from_post(['customer_id','credit_amount', 'interest_amount', 'num_fee', 'fee_amount', 'payment_m', 'coin_id', 'date']);
+      if ((int) $customer->loan_status !== 0) {
+        $this->session->set_flashdata('msg_error', 'El cliente ya cuenta con un préstamo pendiente');
+        redirect('admin/loans/edit');
+      }
+
+      $credit_amount = (float) $this->input->post('credit_amount');
+      $interest_amount = (float) $this->input->post('interest_amount');
+      $num_fee = (int) $this->input->post('num_fee');
+      $payment_m = strtolower(trim((string) $this->input->post('payment_m')));
+      $start_date_str = trim((string) $this->input->post('date'));
+
+      $start_date = DateTime::createFromFormat('Y-m-d', $start_date_str);
+      if (!$start_date || $start_date->format('Y-m-d') !== $start_date_str) {
+        $this->session->set_flashdata('msg_error', 'La fecha de emisión no es válida');
+        redirect('admin/loans/edit');
+      }
+
+      $total_amount = $credit_amount + ($credit_amount * ($interest_amount / 100));
+      $fee_amount = round($total_amount / $num_fee, 2);
+
+      $items = $this->_generate_schedule($start_date, $payment_m, $num_fee, $fee_amount);
+
+      $loan_data = [
+        'customer_id' => $customer_id,
+        'credit_amount' => $credit_amount,
+        'interest_amount' => $interest_amount,
+        'num_fee' => $num_fee,
+        'fee_amount' => $fee_amount,
+        'payment_m' => $payment_m,
+        'coin_id' => (int) $this->input->post('coin_id'),
+        'date' => $start_date_str
+      ];
 
       if ($this->loans_m->add_loan($loan_data, $items)) {
-      
         $this->session->set_flashdata('msg', 'Prestamo agregado correctamente');
+      } else {
+        $this->session->set_flashdata('msg_error', 'No se pudo registrar el préstamo');
       }
 
       redirect('admin/loans');
@@ -72,6 +80,51 @@ class Loans extends CI_Controller {
 
     $data['subview'] = 'admin/loans/edit';
     $this->load->view('admin/_main_layout', $data);
+  }
+
+  private function _generate_schedule(DateTime $start_date, $payment_m, $num_fee, $fee_amount)
+  {
+    $items = [];
+    $current = clone $start_date;
+
+    for ($quota = 1; $quota <= $num_fee; $quota++) {
+      switch ($payment_m) {
+        case 'diario_lv':
+          do {
+            $current->add(new DateInterval('P1D'));
+            $dow = (int) $current->format('N'); // 6=Sat, 7=Sun
+          } while ($dow >= 6);
+          break;
+        case 'diario_ls':
+          do {
+            $current->add(new DateInterval('P1D'));
+            $dow = (int) $current->format('N'); // 7=Sun
+          } while ($dow === 7);
+          break;
+        case 'diario_ld':
+        case 'diario':
+          $current->add(new DateInterval('P1D'));
+          break;
+        case 'semanal':
+          $current->add(new DateInterval('P7D'));
+          break;
+        case 'quincenal':
+          $current->add(new DateInterval('P15D'));
+          break;
+        case 'mensual':
+        default:
+          $current->add(new DateInterval('P1M'));
+          break;
+      }
+
+      $items[] = [
+        'date' => $current->format('Y-m-d'),
+        'num_quota' => $quota,
+        'fee_amount' => $fee_amount
+      ];
+    }
+
+    return $items;
   }
 
   function ajax_searchCst() 
@@ -84,8 +137,13 @@ class Loans extends CI_Controller {
 
   function view($id) 
   {
-    $data['loan'] = $this->loans_m->get_loan($id);
-    $data['items'] = $this->loans_m->get_loanItems($id);
+    $loan = $this->loans_m->get_loan((int) $id);
+    if (!$loan) {
+      show_404();
+    }
+
+    $data['loan'] = $loan;
+    $data['items'] = $this->loans_m->get_loanItems((int) $id);
 
     $this->load->view('admin/loans/view', $data);
   }

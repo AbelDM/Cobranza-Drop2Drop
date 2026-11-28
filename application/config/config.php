@@ -23,7 +23,18 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 | a PHP script and you can easily do that on your own.
 |
 */
-$config['base_url'] = '';
+$detected_base_url = getenv('BASE_URL');
+if (!$detected_base_url) {
+	if (!empty($_SERVER['HTTP_HOST']) && !empty($_SERVER['SCRIPT_NAME'])) {
+		$scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+		$script_dir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME']));
+		$script_dir = rtrim($script_dir, '/') . '/';
+		$detected_base_url = $scheme . '://' . $_SERVER['HTTP_HOST'] . $script_dir;
+	} else {
+		$detected_base_url = 'http://localhost/ci-cobranza2/';
+	}
+}
+$config['base_url'] = $detected_base_url;
 
 /*
 |--------------------------------------------------------------------------
@@ -35,7 +46,7 @@ $config['base_url'] = '';
 | variable so that it is blank.
 |
 */
-$config['index_page'] = 'index.php';
+$config['index_page'] = '';
 
 /*
 |--------------------------------------------------------------------------
@@ -78,7 +89,7 @@ $config['url_suffix'] = '';
 | than english.
 |
 */
-$config['language']	= 'english';
+$config['language']	= 'spanish';
 
 /*
 |--------------------------------------------------------------------------
@@ -326,7 +337,7 @@ $config['cache_query_string'] = FALSE;
 | https://codeigniter.com/userguide3/libraries/encryption.html
 |
 */
-$config['encryption_key'] = '';
+$config['encryption_key'] = getenv('ENCRYPTION_KEY') ?: 'gh9K*fCsZa2@hBc&hjasLKVfVBNa*%f';
 
 /*
 |--------------------------------------------------------------------------

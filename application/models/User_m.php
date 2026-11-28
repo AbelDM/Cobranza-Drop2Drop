@@ -19,85 +19,29 @@ class User_m extends MY_Model {
   );
 
 
-  // INICIO DE LOGIN NUEVO
   public function login()
   {
     $user = $this->get_by([
       'email' => $this->input->post('email'),
       'password' => $this->hash($this->input->post('password'))
     ], TRUE);
-    
+
     if (null !== $user) {
-      
       $data = [
         'user_id' => $user->id,
         'first_name' => $user->first_name,
         'last_name' => $user->last_name,
+        'rol' => isset($user->rol) ? $user->rol : 'administrador',
         'loggedin' => TRUE
       ];
 
-      $this->session->set_userdata($data);  
-
-      return TRUE;
-
-      $roles = []; // Declare the variable '$roles' before using it
-      if (in_array('administrador', $roles)) {
-        // Usuario es administrador
-        $data = [
-            'user_id' => $user->id,
-            'first_name' => $user->first_name,
-            'last_name' => $user->last_name,
-            'rol' => 'administrador',
-            'loggedin' => TRUE
-        ];
-        $this->session->set_userdata($data);
-        return 'administrador';
-    } elseif (in_array('cobrador', $roles)) {
-        // Usuario es cobrador
-        $data = [
-            'user_id' => $user->id,
-            'first_name' => $user->first_name,
-            'last_name' => $user->last_name,
-            'rol' => 'cobrador',
-            'loggedin' => TRUE
-        ];
-        $this->session->set_userdata($data);
-        return 'cobrador';
-    } else {
-        // Usuario no tiene un rol válido
-        return 'no_autorizado';
-    }
-    }
-  }
-
-/* CODIGO ORIGINAL 
-
-public function login()
-  {
-    $user = $this->get_by([
-      'email' => $this->input->post('email'),
-      'password' => $this->hash($this->input->post('password'))
-    ], TRUE);
-    
-    if (null !== $user) {
-      
-      $data = [
-        'user_id' => $user->id,
-        'first_name' => $user->first_name,
-        'last_name' => $user->last_name,
-        'loggedin' => TRUE
-      ];
-
-      $this->session->set_userdata($data);  
+      $this->session->set_userdata($data);
 
       return TRUE;
     }
+
+    return FALSE;
   }
-
-*/
-
-
-// FIN DE LOGIN NUEVO
 
   public function logout()
   {

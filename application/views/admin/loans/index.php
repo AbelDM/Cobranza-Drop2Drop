@@ -28,18 +28,18 @@
         </thead>
         <tbody>
           <?php if(count($loans)): foreach($loans as $loan): ?>
+            <?php
+              $credit_amount = (float) $loan->credit_amount;
+              $monto_interes = $credit_amount * ((float) $loan->interest_amount / 100);
+              $monto_total = $credit_amount + $monto_interes;
+            ?>
             <tr>
-              <td><?php echo $loan->id ?></td>
-              <td><?php echo $loan->customer ?></td>
-              <td><?php echo $loan->credit_amount ?></td>
-              <td>
-                <?php
-                  $monto_interes = number_format($loan->credit_amount * ($loan->interest_amount/100), 2);
-                  echo $monto_interes;
-                ?>
-              </td>
-              <td><?php echo $loan->credit_amount + $monto_interes ?></td>
-              <td style="text-transform:uppercase;"><?php echo $loan->short_name ?></td>
+              <td><?php echo (int) $loan->id ?></td>
+              <td><?php echo html_escape($loan->customer) ?></td>
+              <td><?php echo number_format($credit_amount, 2) ?></td>
+              <td><?php echo number_format($monto_interes, 2) ?></td>
+              <td><?php echo number_format($monto_total, 2) ?></td>
+              <td style="text-transform:uppercase;"><?php echo html_escape($loan->short_name) ?></td>
               <td>
                 <button type="button" class="btn btn-sm <?php echo $loan->status ? 'btn-outline-danger': 'btn-outline-success' ?> status-check"><?php echo $loan->status ? 'Pendiente': 'Pagado' ?></button>
               </td>

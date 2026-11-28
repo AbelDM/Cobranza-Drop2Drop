@@ -1,8 +1,5 @@
 <?php
-// Obtener los valores de latitud y longitud del formulario
-$latitude = $_POST['latitude'];
-$longitude = $_POST['longitude'];
-
-// Aquí puedes procesar la ubicación como desees
-echo "La ubicación recibida es: Latitud: $latitude, Longitud: $longitude";
-?>
+defined('BASEPATH') OR exit('No direct script access allowed');
+/*
+ * Script legado deshabilitado por seguridad (XSS reflejado y acceso sin autenticación).
+ */

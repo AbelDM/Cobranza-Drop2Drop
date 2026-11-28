@@ -23,7 +23,10 @@ class Coins extends CI_Controller {
   public function edit($id = NULL)
   {
     if ($id) {
-      $data['coin'] = $this->coins_m->get($id);
+      $data['coin'] = $this->coins_m->get((int) $id);
+      if (!$data['coin']) {
+        show_404();
+      }
     } else {
       $data['coin'] = $this->coins_m->get_new();
     }
@@ -55,4 +58,4 @@ class Coins extends CI_Controller {
 }
 
 /* End of file Coins.php */
-/* Location: ./application/controllers/admin/Coins.php */
+/* Location: ./application/controllers/cobrador/Coins.php */

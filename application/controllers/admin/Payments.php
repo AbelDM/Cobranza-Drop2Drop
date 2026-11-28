@@ -43,21 +43,38 @@ class Payments extends CI_Controller {
 
   function ticket()
   {
-    // print_r($_POST);
-    // print_r($this->input->post('quota_id'));
-    $data['name_cst'] = $this->input->post('name_cst');
-    $data['coin'] = $this->input->post('coin');
-    $data['loan_id'] = $this->input->post('loan_id');
+    $loan_id = (int) $this->input->post('loan_id');
+    $quota_ids = $this->input->post('quota_id');
 
-    foreach ($this->input->post('quota_id') as $q) {
-      $this->payments_m->update_quota(['status' => 0], $q);
+    if ($loan_id <= 0 || !is_array($quota_ids) || empty($quota_ids)) {
+      $this->session->set_flashdata('msg_error', 'Debe seleccionar al menos una cuota válida para registrar el pago');
+      redirect('admin/payments/edit');
     }
 
-    if (!$this->payments_m->check_cstLoan($this->input->post('loan_id'))) {
-      $this->payments_m->update_cstLoan($this->input->post('loan_id'), $this->input->post('customer_id'));
+    $loan = $this->payments_m->get_loan_details($loan_id);
+    if (!$loan) {
+      $this->session->set_flashdata('msg_error', 'El préstamo seleccionado no existe');
+      redirect('admin/payments/edit');
     }
 
-    $data['quotasPaid'] = $this->payments_m->get_quotasPaid($this->input->post('quota_id'));
+    $clean_quota_ids = array_values(array_filter(array_map('intval', $quota_ids), function ($id) {
+      return $id > 0;
+    }));
+
+    if (empty($clean_quota_ids)) {
+      $this->session->set_flashdata('msg_error', 'Cuotas seleccionadas no válidas');
+      redirect('admin/payments/edit');
+    }
+
+    if (!$this->payments_m->pay_quotas($loan_id, $loan->customer_id, $clean_quota_ids)) {
+      $this->session->set_flashdata('msg_error', 'Ocurrió un error al registrar el pago');
+      redirect('admin/payments/edit');
+    }
+
+    $data['name_cst'] = $loan->name_cst;
+    $data['coin'] = $loan->coin_name;
+    $data['loan_id'] = $loan_id;
+    $data['quotasPaid'] = $this->payments_m->get_quotasPaid($clean_quota_ids, $loan_id);
 
     $this->load->view('admin/payments/ticket', $data);
   }

@@ -30,11 +30,11 @@
         <tbody>
           <?php if(count($customers)): foreach($customers as $ct): ?>
             <tr>
-              <td><?php echo $ct->id ?></td>
-              <td><?php echo $ct->dni ?></td>
-              <td><?php echo $ct->first_name ?></td>
-              <td><?php echo $ct->last_name ?></td>
-              <td><?php echo $ct->mobile ?></td>
+              <td><?php echo (int) $ct->id ?></td>
+              <td><?php echo html_escape($ct->dni) ?></td>
+              <td><?php echo html_escape($ct->first_name) ?></td>
+              <td><?php echo html_escape($ct->last_name) ?></td>
+              <td><?php echo html_escape($ct->mobile) ?></td>
               
               <td>
                 <button type="button" class="btn btn-sm <?php echo $ct->loan_status ? 'btn-outline-danger': 'btn-outline-success' ?> status-check"><?php echo $ct->loan_status ? 'Con Crédito': 'Sin Crédito' ?></button>
@@ -56,3 +56,4 @@
   </div>
 </div>
 
+<div class="modal fade" id="myModal" data-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true"></div>

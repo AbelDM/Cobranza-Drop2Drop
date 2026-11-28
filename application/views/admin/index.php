@@ -75,58 +75,48 @@
       <canvas id="grafica2"></canvas>
     </div>
   </div>
+</div>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@latest/dist/Chart.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@2.9.4/dist/Chart.min.js"></script>
 <script>
-  //When receiving data from a web server, the data is always a string.
-  //Parse the data with JSON.parse(), and the data becomes a JavaScript object.
-  var cData = JSON.parse('<?php echo $countLC; ?>');
+  var cData = <?php echo $countLC ?: '{}'; ?>;
 
-  console.log("datos", cData)
-
-  // Obtener una referencia al elemento canvas del DOM
   const $grafica = document.querySelector("#grafica");
   const $grafica2 = document.querySelector("#grafica2");
-  // Las etiquetas son las porciones de la gráfica
-  const etiquetas = cData.label
-  // Podemos tener varios conjuntos de datos. Comencemos con uno
+  const etiquetas = cData.label || [];
   const datosIngresos = {
-    data: cData.data, // La data es un arreglo que debe tener la misma cantidad de valores que la cantidad de etiquetas
-    // Ahora debería haber tantos background colors como datos, es decir, para este ejemplo, 4
+    data: cData.data || [],
     backgroundColor: [
       'rgba(163,221,203,0.2)',
       'rgba(232,233,161,0.2)',
       'rgba(230,181,102,0.2)',
       'rgba(229,112,126,0.2)',
-    ], // Color de fondo
+    ],
     borderColor: [
       'rgba(163,221,203,1)',
       'rgba(232,233,161,1)',
       'rgba(230,181,102,1)',
       'rgba(229,112,126,1)',
-    ], // Color del borde
-    borderWidth: 2, // Ancho del borde
+    ],
+    borderWidth: 2,
   };
 
-
   new Chart($grafica, {
-    type: 'pie', // Tipo de gráfica. Puede ser doughnut o pie
+    type: 'pie',
     data: {
       labels: etiquetas,
       datasets: [
         datosIngresos,
-        // Aquí más datos...
       ]
     },
   });
 
   new Chart($grafica2, {
-    type: 'pie', // Tipo de gráfica. Puede ser doughnut o pie
+    type: 'pie',
     data: {
       labels: etiquetas,
       datasets: [
         datosIngresos,
-        // Aquí más datos...
       ]
     },
   });

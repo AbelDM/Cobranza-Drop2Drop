@@ -20,18 +20,18 @@
         <tbody>
           <?php if(count($payments)): foreach($payments as $py): ?>
             <tr>
-             <td><?php echo $py->id ?></td>
-              <td><?php echo $py->dni ?></td>
-              <td><?php echo $py->name_cst ?></td>
-              <td><?php echo $py->loan_id ?></td>
-              <td><?php echo $py->num_quota ?></td>
-              <td><?php echo $py->fee_amount ?></td>
-              <td><?php echo $py->pay_date ?></td>
+              <td><?php echo (int) $py->id ?></td>
+              <td><?php echo html_escape($py->dni) ?></td>
+              <td><?php echo html_escape($py->name_cst) ?></td>
+              <td><?php echo (int) $py->loan_id ?></td>
+              <td><?php echo (int) $py->num_quota ?></td>
+              <td><?php echo html_escape($py->fee_amount) ?></td>
+              <td><?php echo html_escape($py->pay_date) ?></td>
             </tr>
           <?php endforeach; ?>
           <?php else: ?>
             <tr>
-              <td colspan="6" class="text-center">No existen pagos, registrar un nuevo pago.</td>
+              <td colspan="7" class="text-center">No existen pagos, registrar un nuevo pago.</td>
             </tr>
           <?php endif; ?>
         </tbody>
