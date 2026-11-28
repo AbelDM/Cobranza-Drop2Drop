@@ -5,22 +5,24 @@ class Reports_m extends CI_Model {
 
   public function get_reportLoan($coin_id)
   {
-    $this->db->select('c.short_name, sum(l.credit_amount) as sum_credit');
+    $coin_id = (int) $coin_id;
+
+    $this->db->select('MAX(c.short_name) AS short_name, sum(l.credit_amount) as sum_credit');
     $this->db->join('coins c', 'c.id = l.coin_id', 'left');
     $this->db->where('l.coin_id', $coin_id);
     $cr = $this->db->get('loans l')->row();
 
-    $this->db->select('c.short_name, sum(TRUNCATE(l.credit_amount*(l.interest_amount/100) + l.credit_amount,2)) AS cr_interest');
+    $this->db->select('MAX(c.short_name) AS short_name, sum(TRUNCATE(l.credit_amount*(l.interest_amount/100) + l.credit_amount,2)) AS cr_interest');
     $this->db->join('coins c', 'c.id = l.coin_id', 'left');
     $this->db->where('l.coin_id', $coin_id);
     $cr_interest = $this->db->get('loans l')->row();
 
-    $this->db->select('c.short_name, sum(TRUNCATE(l.credit_amount*(l.interest_amount/100) + l.credit_amount,2)) AS cr_interestPaid');
+    $this->db->select('MAX(c.short_name) AS short_name, sum(TRUNCATE(l.credit_amount*(l.interest_amount/100) + l.credit_amount,2)) AS cr_interestPaid');
     $this->db->join('coins c', 'c.id = l.coin_id', 'left');
     $this->db->where(['l.coin_id' => $coin_id, 'l.status' => 0]);
     $cr_interestPaid = $this->db->get('loans l')->row();
 
-    $this->db->select('c.short_name, sum(TRUNCATE(l.credit_amount*(l.interest_amount/100) + l.credit_amount,2)) AS cr_interestPay');
+    $this->db->select('MAX(c.short_name) AS short_name, sum(TRUNCATE(l.credit_amount*(l.interest_amount/100) + l.credit_amount,2)) AS cr_interestPay');
     $this->db->join('coins c', 'c.id = l.coin_id', 'left');
     $this->db->where(['l.coin_id' => $coin_id, 'l.status' => 1]);
     $cr_interestPay = $this->db->get('loans l')->row();
@@ -32,7 +34,7 @@ class Reports_m extends CI_Model {
 
   public function get_reportCoin($coin_id)
   {
-    $this->db->where('id', $coin_id);
+    $this->db->where('id', (int) $coin_id);
 
     return $this->db->get('coins')->row(); 
   }
@@ -42,8 +44,9 @@ class Reports_m extends CI_Model {
     $this->db->select("id, date, credit_amount, interest_amount, num_fee, payment_m,
      (num_fee*fee_amount) AS total_int, status");
     $this->db->from('loans');
-    $this->db->where('coin_id', $coin_id);
-    $this->db->where("date BETWEEN '{$start_date}' AND '{$end_date}'");
+    $this->db->where('coin_id', (int) $coin_id);
+    $this->db->where('date >=', $start_date);
+    $this->db->where('date <=', $end_date);
 
     return $this->db->get()->result(); 
   }

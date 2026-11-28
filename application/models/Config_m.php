@@ -72,11 +72,11 @@ class Config_m extends MY_Model {
     $this->db->select("c.name, c.short_name, count(l.id) as total");
     $this->db->from('loans l');
     $this->db->join('coins c', 'c.id = l.coin_id', 'left');
-    $this->db->group_by('l.coin_id');
+    $this->db->group_by('l.coin_id, c.name, c.short_name');
 
     return $this->db->get()->result(); 
   }
 }
 
-/* End of file config_m.php */
-/* Location: ./application/models/config_m.php */
+/* End of file Config_m.php */
+/* Location: ./application/models/Config_m.php */

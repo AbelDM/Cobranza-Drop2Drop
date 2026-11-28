@@ -1,6 +1,14 @@
 <div class="card shadow mb-4">
   <div class="card-header py-3">Crear prestamo </div>
   <div class="card-body">
+    <?php if ($this->session->flashdata('msg_error')): ?>
+      <div class="alert alert-danger alert-dismissible fade show text-center" role="alert">
+        <?= html_escape($this->session->flashdata('msg_error')) ?>
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+    <?php endif ?>
     <?php if(validation_errors()) { ?>
       <div class="alert alert-danger alert-dismissible fade show" role="alert">
         <?php echo validation_errors('<li>', '</li>'); ?>
@@ -13,7 +21,7 @@
 
       <div class="form-row">
         <div class="form-group col-12 col-md-8">
-          <label class="small mb-1" for="exampleFormControlSelect2">Buscar cliente por DNI</label>
+          <label class="small mb-1" for="dni">Buscar cliente por DNI</label>
           <div class="input-group">
             <input type="text" id="dni" class="form-control">
             <input type="hidden" name="customer_id" id="customer">
@@ -28,38 +36,38 @@
 
       <div class="form-row">
         <div class="form-group col-12 col-md-4">
-          <label class="small mb-1" for="inputUsername">DNI</label>
+          <label class="small mb-1" for="dni_cst">DNI</label>
           <input class="form-control" id="dni_cst" type="text" disabled>
         </div>
         <div class="form-group col-12 col-md-4">
-          <label class="small mb-1" for="inputUsername">Nombre completo</label>
+          <label class="small mb-1" for="name_cst">Nombre completo</label>
           <input class="form-control" id="name_cst" type="text" disabled>
         </div>
       </div>
 
       <div class="form-row">
         <div class="form-group col-12 col-md-4">
-          <label class="small mb-1" for="inputUsername">Monto prestamo</label>
-          <input class="form-control" id="cr_amount" type="number" name="credit_amount">
+          <label class="small mb-1" for="cr_amount">Monto prestamo</label>
+          <input class="form-control" id="cr_amount" type="number" step="0.01" min="0.01" name="credit_amount">
         </div>
         <div class="form-group col-12 col-md-4">
-          <label class="small mb-1" for="inputUsername">Interes %</label>
-          <input class="form-control" id="in_amount" type="number" name="interest_amount">
+          <label class="small mb-1" for="in_amount">Interes %</label>
+          <input class="form-control" id="in_amount" type="number" step="0.01" min="0" name="interest_amount">
         </div>
         <div class="form-group col-12 col-md-4">
-          <label class="small mb-1" for="exampleFormControlTextarea1">Nro cuotas</label>
-          <input class="form-control" id="fee" type="number" name="num_fee">
+          <label class="small mb-1" for="fee">Nro cuotas</label>
+          <input class="form-control" id="fee" type="number" min="1" name="num_fee">
         </div>
       </div>
 
       <div class="form-row">
         <div class="form-group col-12 col-md-4">
-          <label class="small mb-1" for="exampleFormControlSelect2">Forma de pago</label>
-          <select class="form-control" name="payment_m">
+          <label class="small mb-1" for="payment_m">Forma de pago</label>
+          <select class="form-control" id="payment_m" name="payment_m">
 
-            <option value="diario">DIARIO (LUNES A VIERNES)</option>
-            <option value="diario">DIARIO (LUNES A SABADO)</option>
-            <option value="diario">DIARIO (LUNES A DOMINGO)</option>
+            <option value="diario_lv">DIARIO (LUNES A VIERNES)</option>
+            <option value="diario_ls">DIARIO (LUNES A SABADO)</option>
+            <option value="diario_ld">DIARIO (LUNES A DOMINGO)</option>
             <option value="semanal">SEMANAL</option>
             <option value="quincenal">QUINCENAL</option>
             <option value="mensual">MENSUAL</option>

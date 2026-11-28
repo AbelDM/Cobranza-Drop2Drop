@@ -2,9 +2,9 @@
 <html>
 <head>
   <meta charset="utf-8">
-  <title>Ticket No 132</title>
+  <title>Ticket Prestamo #<?php echo (int) $loan_id; ?></title>
 
-  <link href="<?php echo site_url(); ?>assets/css/sb-admin-2.min.css" rel="stylesheet">
+  <link href="<?php echo base_url('assets/css/sb-admin-2.min.css'); ?>" rel="stylesheet">
   <style type="text/css" media="all">
     body { color: #000; }
     #wrapper { max-width: 520px; margin: 0 auto; padding-top: 20px; }
@@ -25,12 +25,12 @@
     <div id="receiptData" style="width: auto; max-width: 580px; min-width: 250px; margin: 0 auto;">
       <div id="receipt-data">
        
-            <p style="text-align:center;"><strong>Pago Realizado</strong>                               
+            <p style="text-align:center;"><strong>Pago Realizado</strong></p>
             <p>
-              Fecha/hora:  <?php echo $quotasPaid[0]->pay_date; $total = 0; ?><br>
-              N° Prestamo: <?php echo $loan_id; ?> <br>
-              Cliente: <?php echo $name_cst; ?> <br>
-              Tipo moneda: <?php echo $coin; ?><br>
+              Fecha/hora:  <?php echo !empty($quotasPaid) ? html_escape($quotasPaid[0]->pay_date) : date('Y-m-d H:i:s'); $total = 0; ?><br>
+              N° Prestamo: <?php echo (int) $loan_id; ?> <br>
+              Cliente: <?php echo html_escape($name_cst); ?> <br>
+              Tipo moneda: <?php echo html_escape($coin); ?><br>
             </p>
             <div style="clear:both;"></div>
             <table class="table table-condensed">
@@ -42,18 +42,18 @@
                 </tr>
               </thead>
               <tbody>
-                <?php foreach ($quotasPaid as $qp): ?>
+                <?php if (!empty($quotasPaid)): foreach ($quotasPaid as $qp): ?>
                   <tr>
-                    <td>Cuota N° <?php echo $qp->num_quota ?></td>
-                    <td class="text-right"><?php echo $qp->fee_amount; $total+=$qp->fee_amount;  ?></td>
-                    <td class="text-right"><?php echo $qp->fee_amount ?></td>
+                    <td>Cuota N° <?php echo (int) $qp->num_quota ?></td>
+                    <td class="text-right"><?php echo number_format((float) $qp->fee_amount, 2); $total += (float) $qp->fee_amount; ?></td>
+                    <td class="text-right"><?php echo number_format((float) $qp->fee_amount, 2) ?></td>
                   </tr>
-                <?php endforeach ?>
+                <?php endforeach; endif; ?>
               </tbody>
               <tfoot>
                 <tr>
                     <th colspan="2">Total</th>
-                    <th class="text-right"><?php echo $total ?></th>
+                    <th class="text-right"><?php echo number_format($total, 2) ?></th>
                 </tr>
               </tfoot>
               </table>

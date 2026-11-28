@@ -39,8 +39,17 @@ protected $I;
 protected $U;
 protected $HREF;
 protected $fontList;
+protected $fontlist;
 protected $issetfont;
 protected $issetcolor;
+protected $tableborder;
+protected $tdbegin;
+protected $tdwidth;
+protected $tdheight;
+protected $tdalign;
+protected $tdbgcolor;
+protected $oldx;
+protected $oldy;
 
 function __construct($orientation='P', $unit='mm', $format='A4')
 {

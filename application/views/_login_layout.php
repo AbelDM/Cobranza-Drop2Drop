@@ -12,14 +12,14 @@
   <title>SB Admin 2 - Login</title>
 
   <!-- Custom fonts for this template-->
-  <link href="<?php echo site_url() ?>assets/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
+  <link href="<?php echo base_url('assets/vendor/fontawesome-free/css/all.min.css'); ?>" rel="stylesheet" type="text/css">
   <link
   href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i"
   rel="stylesheet">
 
   <!-- Custom styles for this template-->
-  <link href="<?php echo site_url() ?>assets/css/sb-admin-2.min.css" rel="stylesheet">
-  <link href="<?php echo site_url() ?>assets/css/style.css" rel="stylesheet">
+  <link href="<?php echo base_url('assets/css/sb-admin-2.min.css'); ?>" rel="stylesheet">
+  <link href="<?php echo base_url('assets/css/style.css'); ?>" rel="stylesheet">
 
 </head>
 
@@ -44,7 +44,7 @@
                   </div>
                   <?php if ($this->session->flashdata('msg')): ?>
                     <div class="alert alert-danger alert-dismissible fade show text-center" role="alert">
-                      <?= $this->session->flashdata('msg') ?>
+                      <?= html_escape($this->session->flashdata('msg')) ?>
                       <button type="button" class="close" data-dismiss="alert" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                       </button>
@@ -71,12 +71,6 @@
                   </form>
                 </div>
 
-                <div class="text-center">
-                <p><b>Datos:</b></p>
-                <p><b>Usuario:</b> admin@gmail.com</p>
-                <p><b>Contraseña:</b> admin123</p>
-                </div>
-
               </div>
             </div>
           </div>
@@ -89,8 +83,8 @@
   </div>
 
   <!-- Bootstrap core JavaScript-->
-  <script src="<?php echo site_url() ?>assets/vendor/jquery/jquery.min.js"></script>
-  <script src="<?php echo site_url() ?>assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="<?php echo base_url('assets/vendor/jquery/jquery.min.js'); ?>"></script>
+  <script src="<?php echo base_url('assets/vendor/bootstrap/js/bootstrap.bundle.min.js'); ?>"></script>
 
 </body>
 

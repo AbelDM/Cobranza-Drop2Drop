@@ -26,6 +26,11 @@ class Config extends CI_Controller {
       
       $this->config_m->save($user_data, $this->session->userdata('user_id'));
 
+      $this->session->set_userdata([
+        'first_name' => $user_data['first_name'],
+        'last_name' => $user_data['last_name']
+      ]);
+
       $this->session->set_flashdata('msg', 'usuario editado correctamente');
       
       redirect('admin/config');
@@ -73,4 +78,4 @@ class Config extends CI_Controller {
 }
 
 /* End of file Config.php */
-/* Location: ./application/controllers/admin/Config.php */
+/* Location: ./application/controllers/cobrador/Config.php */

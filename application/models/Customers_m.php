@@ -50,7 +50,8 @@ class Customers_m extends MY_Model {
 
   public function get_editProvinces($dp_id)
   {
-    $this->db->where('department_id', $dp_id);
+    $dp_padded = str_pad((string) $dp_id, 2, '0', STR_PAD_LEFT);
+    $this->db->where('department_id', $dp_padded);
     return $this->db->get('ubigeo_provinces')->result();
   }
 
@@ -62,13 +63,14 @@ class Customers_m extends MY_Model {
 
   public function get_provinces($dp_id)
   {
-    $this->db->where('department_id', $dp_id);
+    $dp_padded = str_pad((string) $dp_id, 2, '0', STR_PAD_LEFT);
+    $this->db->where('department_id', $dp_padded);
 
-    $query = $this->db->get('ubigeo_provinces'); //select * from ubigeo_proinces
+    $query = $this->db->get('ubigeo_provinces');
     $output1 = '<option value="0">Seleccionar provincia</option>';
 
     foreach ($query->result() as $row) {
-      $output1 .= '<option value="'.$row->id.'">'.$row->name.'</option>';
+      $output1 .= '<option value="'.html_escape($row->id).'">'.html_escape($row->name).'</option>';
     }
 
     return $output1;
@@ -78,11 +80,11 @@ class Customers_m extends MY_Model {
   {
     $this->db->where('province_id', $pr_id);
 
-    $query = $this->db->get('ubigeo_districts'); //select * from ubigeo_proinces
+    $query = $this->db->get('ubigeo_districts');
     $output1 = '<option value="0">Seleccionar distrito</option>';
 
     foreach ($query->result() as $row) {
-      $output1 .= '<option value="'.$row->id.'">'.$row->name.'</option>';
+      $output1 .= '<option value="'.html_escape($row->id).'">'.html_escape($row->name).'</option>';
     }
 
     return $output1;
@@ -90,9 +92,9 @@ class Customers_m extends MY_Model {
 
   public function get_customer($customer_id)
   {
-    $this->db->where('customer_id', $customer_id);
+    $this->db->where('id', (int) $customer_id);
 
-    return $this->db->get('customers')->result(); 
+    return $this->db->get('customers')->row(); 
   }
 
 }
