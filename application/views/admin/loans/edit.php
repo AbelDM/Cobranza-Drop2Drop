@@ -84,8 +84,22 @@
           </select>
         </div>
         <div class="form-group col-12 col-md-4">
-          <label class="small mb-1" for="inputUsername">Fecha emisión del prestamo</label>
+          <label class="small mb-1" for="date">Fecha emisión del prestamo</label>
           <input class="form-control" id="date" type="date" name="date">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group col-12 col-md-6">
+          <label class="small mb-1" for="loan_route_id">Ruta (opcional — por defecto usa la ruta del cliente)</label>
+          <select class="form-control" id="loan_route_id" name="route_id">
+            <option value="0">Usar ruta del cliente</option>
+            <?php if (!empty($routes)): foreach ($routes as $rt): ?>
+              <option value="<?php echo (int) $rt->id; ?>">
+                <?php echo html_escape($rt->name . ($rt->cobrador_name ? ' - Cobrador: ' . $rt->cobrador_name : '')); ?>
+              </option>
+            <?php endforeach; endif; ?>
+          </select>
         </div>
       </div>
 

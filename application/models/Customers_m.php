@@ -39,8 +39,22 @@ class Customers_m extends MY_Model {
     $customer->business_name = '';
     $customer->ruc = '';
     $customer->company = '';
+    $customer->route_id = 0;
 
     return $customer;
+  }
+
+  public function get_customers($allowed_route_ids = NULL)
+  {
+    $this->db->select('c.*, r.name AS route_name');
+    $this->db->from('customers c');
+    $this->db->join('routes r', 'r.id = c.route_id', 'left');
+    if ($allowed_route_ids !== NULL) {
+      $this->db->where_in('c.route_id', $allowed_route_ids);
+    }
+    $this->db->order_by('c.id', 'desc');
+
+    return $this->db->get()->result();
   }
 
   public function get_departments()
@@ -92,9 +106,12 @@ class Customers_m extends MY_Model {
 
   public function get_customer($customer_id)
   {
-    $this->db->where('id', (int) $customer_id);
+    $this->db->select('c.*, r.name AS route_name');
+    $this->db->from('customers c');
+    $this->db->join('routes r', 'r.id = c.route_id', 'left');
+    $this->db->where('c.id', (int) $customer_id);
 
-    return $this->db->get('customers')->row(); 
+    return $this->db->get()->row(); 
   }
 
 }

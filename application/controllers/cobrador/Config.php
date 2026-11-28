@@ -1,20 +1,18 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Config extends CI_Controller {
+class Config extends Admin_Controller {
 
   public function __construct()
   {
     parent::__construct();
     $this->load->model('config_m');
     $this->load->library('form_validation');
-    $this->load->library('session');
-    $this->session->userdata('loggedin') == TRUE || redirect('user/login');
   }
 
   public function index()
   {
-    $data['user'] = $this->config_m->get($this->session->userdata('user_id'));
+    $data['user'] = $this->config_m->get($this->current_user_id());
 
     $rules = $this->config_m->config_rules;
    
@@ -24,7 +22,7 @@ class Config extends CI_Controller {
 
       $user_data = $this->config_m->array_from_post(['first_name', 'last_name', 'email']);
       
-      $this->config_m->save($user_data, $this->session->userdata('user_id'));
+      $this->config_m->save($user_data, $this->current_user_id());
 
       $this->session->set_userdata([
         'first_name' => $user_data['first_name'],
@@ -51,9 +49,9 @@ class Config extends CI_Controller {
 
       $password_data = ['password' => $this->config_m->hash($this->input->post('new_password'))];
       
-      $this->config_m->save($password_data, $this->session->userdata('user_id'));
+      $this->config_m->save($password_data, $this->current_user_id());
 
-      $this->session->set_flashdata('msg', 'constraseña editada correctamente');
+      $this->session->set_flashdata('msg', 'contraseña editada correctamente');
       
       redirect('admin/config/change_password');
 
@@ -65,7 +63,7 @@ class Config extends CI_Controller {
 
   public function _password_verify($old_password)
   {
-    $user = $this->config_m->get($this->session->userdata('user_id'));
+    $user = $this->config_m->get($this->current_user_id());
     if ($user->password != $this->config_m->hash($old_password)) {
       $this->form_validation->set_message('_password_verify', 'La contraseña anterior no coincide con su actual contraseña');
       return FALSE;

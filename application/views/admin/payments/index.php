@@ -11,9 +11,11 @@
             <th>N°</th>
             <th>DNI</th>
             <th>Cliente</th>
+            <th>Ruta</th>
             <th>N° Prest.</th>
             <th>N° cuota</th>
             <th>M. cancelado</th>
+            <th>Cobrado por</th>
             <th>Fecha pago</th>
           </tr>
         </thead>
@@ -23,15 +25,17 @@
               <td><?php echo (int) $py->id ?></td>
               <td><?php echo html_escape($py->dni) ?></td>
               <td><?php echo html_escape($py->name_cst) ?></td>
+              <td><?php echo $py->route_name ? html_escape($py->route_name) : '<span class="text-muted">-</span>'; ?></td>
               <td><?php echo (int) $py->loan_id ?></td>
               <td><?php echo (int) $py->num_quota ?></td>
               <td><?php echo html_escape($py->fee_amount) ?></td>
+              <td><?php echo $py->collector_name ? html_escape($py->collector_name) : '<span class="text-muted">-</span>'; ?></td>
               <td><?php echo html_escape($py->pay_date) ?></td>
             </tr>
           <?php endforeach; ?>
           <?php else: ?>
             <tr>
-              <td colspan="7" class="text-center">No existen pagos, registrar un nuevo pago.</td>
+              <td colspan="9" class="text-center">No existen pagos, registrar un nuevo pago.</td>
             </tr>
           <?php endif; ?>
         </tbody>

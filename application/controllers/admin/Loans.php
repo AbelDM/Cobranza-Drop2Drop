@@ -1,30 +1,33 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Loans extends CI_Controller {
+class Loans extends Admin_Controller {
 
   public function __construct()
   {
     parent::__construct();
     $this->load->model('loans_m');
-    $this->load->library('session');
+    $this->load->model('routes_m');
     $this->load->library('form_validation');
-    $this->session->userdata('loggedin') == TRUE || redirect('user/login');
   }
 
   public function index()
   {
-    $data['loans'] = $this->loans_m->get_loans();
+    $allowed_routes = $this->get_allowed_route_ids();
+    $data['loans'] = $this->loans_m->get_loans($allowed_routes);
     $data['subview'] = 'admin/loans/index';
     $this->load->view('admin/_main_layout', $data);
   }
 
   public function edit()
   {
+    $this->require_roles(['super_admin', 'jefe']);
+
+    $allowed_routes = $this->get_allowed_route_ids();
     $data['coins'] = $this->loans_m->get_coins();
+    $data['routes'] = $this->routes_m->get_dropdown($allowed_routes);
 
     $rules = $this->loans_m->loan_rules;
-
     $this->form_validation->set_rules($rules);
 
     if ($this->form_validation->run() == TRUE) {
@@ -36,8 +39,22 @@ class Loans extends CI_Controller {
         redirect('admin/loans/edit');
       }
 
+      if (!$this->can_access_route($customer->route_id)) {
+        $this->session->set_flashdata('msg_error', 'No tienes permiso para otorgar préstamos a clientes de otra ruta');
+        redirect('admin/loans/edit');
+      }
+
       if ((int) $customer->loan_status !== 0) {
         $this->session->set_flashdata('msg_error', 'El cliente ya cuenta con un préstamo pendiente');
+        redirect('admin/loans/edit');
+      }
+
+      $route_id = (int) $this->input->post('route_id');
+      if ($route_id <= 0) {
+        $route_id = (int) $customer->route_id;
+      }
+      if ($route_id > 0 && !$this->can_access_route($route_id)) {
+        $this->session->set_flashdata('msg_error', 'La ruta seleccionada no está permitida para tu usuario');
         redirect('admin/loans/edit');
       }
 
@@ -66,6 +83,7 @@ class Loans extends CI_Controller {
         'fee_amount' => $fee_amount,
         'payment_m' => $payment_m,
         'coin_id' => (int) $this->input->post('coin_id'),
+        'route_id' => $route_id > 0 ? $route_id : NULL,
         'date' => $start_date_str
       ];
 
@@ -129,8 +147,10 @@ class Loans extends CI_Controller {
 
   function ajax_searchCst() 
   {
+    $this->require_roles(['super_admin', 'jefe']);
     $dni = $this->input->post('dni');
-    $cst = $this->loans_m->get_searchCst($dni);
+    $allowed_routes = $this->get_allowed_route_ids();
+    $cst = $this->loans_m->get_searchCst($dni, $allowed_routes);
     
     echo json_encode($cst);
   }
@@ -140,6 +160,9 @@ class Loans extends CI_Controller {
     $loan = $this->loans_m->get_loan((int) $id);
     if (!$loan) {
       show_404();
+    }
+    if (!$this->can_access_route($loan->route_id)) {
+      show_error('No tienes permiso para ver este préstamo.', 403);
     }
 
     $data['loan'] = $loan;

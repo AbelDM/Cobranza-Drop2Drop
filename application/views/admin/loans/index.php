@@ -1,12 +1,22 @@
 <div class="card shadow mb-4">
   <div class="card-header d-flex align-items-center justify-content-between py-3">
-    <h6 class="m-0 font-weight-bold text-primary">Listar de Prestamos</h6>
-    <a class="d-sm-inline-block btn btn-sm btn-success shadow-sm" href="<?php echo site_url('admin/loans/edit'); ?>"><i class="fas fa-plus-circle fa-sm"></i> Nuevo prestamo</a>
+    <h6 class="m-0 font-weight-bold text-primary">Listado de Préstamos</h6>
+    <?php if (has_role(['super_admin', 'jefe'])): ?>
+      <a class="d-sm-inline-block btn btn-sm btn-success shadow-sm" href="<?php echo site_url('admin/loans/edit'); ?>"><i class="fas fa-plus-circle fa-sm"></i> Nuevo prestamo</a>
+    <?php endif; ?>
   </div>
   <div class="card-body">
     <?php if ($this->session->flashdata('msg')): ?>
       <div class="alert alert-success alert-dismissible fade show text-center" role="alert">
-        <?= $this->session->flashdata('msg') ?>
+        <?= html_escape($this->session->flashdata('msg')) ?>
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+    <?php endif ?>
+    <?php if ($this->session->flashdata('msg_error')): ?>
+      <div class="alert alert-danger alert-dismissible fade show text-center" role="alert">
+        <?= html_escape($this->session->flashdata('msg_error')) ?>
         <button type="button" class="close" data-dismiss="alert" aria-label="Close">
           <span aria-hidden="true">&times;</span>
         </button>
@@ -17,7 +27,8 @@
         <thead>
           <tr>
             <th>N° Prestamo</th>
-            <th>cliente</th>
+            <th>Cliente</th>
+            <th>Ruta</th>
             <th>Monto de prestamo</th>
             <th>Monto interes</th>
             <th>Monto total</th>
@@ -36,6 +47,7 @@
             <tr>
               <td><?php echo (int) $loan->id ?></td>
               <td><?php echo html_escape($loan->customer) ?></td>
+              <td><?php echo $loan->route_name ? html_escape($loan->route_name) : '<span class="text-muted">Sin ruta</span>'; ?></td>
               <td><?php echo number_format($credit_amount, 2) ?></td>
               <td><?php echo number_format($monto_interes, 2) ?></td>
               <td><?php echo number_format($monto_total, 2) ?></td>
@@ -50,7 +62,7 @@
           <?php endforeach; ?>
           <?php else: ?>
             <tr>
-              <td colspan="8" class="text-center">No existen Prestamos, agregar un nuevo prestamo.</td>
+              <td colspan="9" class="text-center">No existen Préstamos registrados.</td>
             </tr>
           <?php endif; ?>
         </tbody>

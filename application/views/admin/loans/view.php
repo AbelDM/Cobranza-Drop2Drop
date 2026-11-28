@@ -36,7 +36,11 @@
                 <br>
                 Estado: <?= $loan->status ? 'Pendiente': 'Pagado'; ?>
                 <br>
-                Ruta #: <?= 'NO DISPONIBLE AHORA'; ?>
+                Ruta: <?= html_escape(!empty($loan->route_name) ? $loan->route_name : 'Sin asignar'); ?>
+                <?php if (!empty($loan->cobrador_name)): ?>
+                  <br>
+                  Cobrador: <?= html_escape($loan->cobrador_name); ?>
+                <?php endif; ?>
               </div>
             </div>
 
