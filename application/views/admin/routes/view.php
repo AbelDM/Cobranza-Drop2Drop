@@ -1,65 +1,67 @@
-<div class="d-flex align-items-center justify-content-between mb-3">
+<div class="d-flex flex-wrap align-items-center justify-content-between mb-3" style="gap:0.75rem;">
   <div>
-    <h5 class="m-0 font-weight-bold text-primary">
-      <i class="fas fa-route mr-1"></i>
-      Supervisión de Ruta: <?php echo html_escape($route->name); ?>
+    <h5 class="m-0 font-weight-bold" style="color:#0f172a;">
+      <i class="fas fa-route mr-1 text-success"></i>
+      <?php echo html_escape($route->name); ?>
     </h5>
-    <small class="text-muted">
-      Zona: <?php echo html_escape($route->zone ?: 'Sin zona'); ?> |
-      Jefe: <b><?php echo html_escape($route->jefe_name ?: 'Sin asignar'); ?></b> |
+    <small style="color:#64748b;">
+      Zona: <?php echo html_escape($route->zone ?: 'Sin zona'); ?> &middot;
+      Jefe: <b><?php echo html_escape($route->jefe_name ?: 'Sin asignar'); ?></b> &middot;
       Cobrador: <b><?php echo html_escape($route->cobrador_name ?: 'Sin asignar'); ?></b>
     </small>
   </div>
-  <div>
-    <a href="<?php echo site_url('admin/payments/edit'); ?>" class="btn btn-sm btn-success shadow-sm">
-      <i class="fas fa-donate fa-sm"></i> Registrar Cobro
+  <div class="d-flex flex-wrap" style="gap:0.5rem;">
+    <a href="<?php echo site_url('admin/payments/edit'); ?>" class="btn btn-sm btn-primary">
+      <i class="fas fa-donate fa-sm mr-1"></i> Registrar Cobro
     </a>
-    <a href="<?php echo site_url('admin/routes'); ?>" class="btn btn-sm btn-secondary shadow-sm">
-      <i class="fas fa-arrow-left fa-sm"></i> Volver a Rutas
+    <a href="<?php echo site_url('admin/routes'); ?>" class="btn btn-sm btn-dark">
+      <i class="fas fa-arrow-left fa-sm mr-1"></i> Rutas
     </a>
   </div>
 </div>
 
 <div class="row">
-  <div class="col-xl-3 col-md-6 mb-4">
-    <div class="card border-left-primary shadow h-100 py-2">
-      <div class="card-body">
-        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Clientes en Ruta</div>
-        <div class="h5 mb-0 font-weight-bold text-gray-800"><?php echo (int) $summary->total_customers; ?></div>
+  <div class="col-xl-3 col-sm-6 mb-3">
+    <div class="kpi-card">
+      <div>
+        <div class="kpi-label">Clientes en Ruta</div>
+        <div class="kpi-value"><?php echo (int) $summary->total_customers; ?></div>
       </div>
+      <span class="kpi-icon kpi-icon-blue"><i class="fas fa-users"></i></span>
     </div>
   </div>
-  <div class="col-xl-3 col-md-6 mb-4">
-    <div class="card border-left-warning shadow h-100 py-2">
-      <div class="card-body">
-        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Préstamos Activos / Cuotas Pend.</div>
-        <div class="h5 mb-0 font-weight-bold text-gray-800">
-          <?php echo (int) $summary->active_loans; ?> / <?php echo (int) $summary->pending_quotas; ?>
-        </div>
+  <div class="col-xl-3 col-sm-6 mb-3">
+    <div class="kpi-card">
+      <div>
+        <div class="kpi-label">Préstamos / Cuotas Pend.</div>
+        <div class="kpi-value"><?php echo (int) $summary->active_loans; ?> / <?php echo (int) $summary->pending_quotas; ?></div>
       </div>
+      <span class="kpi-icon kpi-icon-amber"><i class="fas fa-clock"></i></span>
     </div>
   </div>
-  <div class="col-xl-3 col-md-6 mb-4">
-    <div class="card border-left-success shadow h-100 py-2">
-      <div class="card-body">
-        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Cobrado Hoy</div>
-        <div class="h5 mb-0 font-weight-bold text-gray-800"><?php echo number_format((float) $summary->collected_today, 2); ?></div>
+  <div class="col-xl-3 col-sm-6 mb-3">
+    <div class="kpi-card">
+      <div>
+        <div class="kpi-label">Cobrado Hoy</div>
+        <div class="kpi-value" style="color:#059669;"><?php echo number_format((float) $summary->collected_today, 2); ?></div>
       </div>
+      <span class="kpi-icon kpi-icon-emerald"><i class="fas fa-donate"></i></span>
     </div>
   </div>
-  <div class="col-xl-3 col-md-6 mb-4">
-    <div class="card border-left-info shadow h-100 py-2">
-      <div class="card-body">
-        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Total Cobrado Acumulado</div>
-        <div class="h5 mb-0 font-weight-bold text-gray-800"><?php echo number_format((float) $summary->collected_total, 2); ?></div>
+  <div class="col-xl-3 col-sm-6 mb-3">
+    <div class="kpi-card">
+      <div>
+        <div class="kpi-label">Total Acumulado</div>
+        <div class="kpi-value"><?php echo number_format((float) $summary->collected_total, 2); ?></div>
       </div>
+      <span class="kpi-icon kpi-icon-slate"><i class="fas fa-coins"></i></span>
     </div>
   </div>
 </div>
 
-<div class="card shadow mb-4">
-  <div class="card-header py-3">
-    <h6 class="m-0 font-weight-bold text-primary">Cartera Activa en esta Ruta</h6>
+<div class="card mb-4">
+  <div class="card-header">
+    <h6 class="m-0">Cartera Activa en esta Ruta</h6>
   </div>
   <div class="card-body">
     <div class="table-responsive">
@@ -74,7 +76,7 @@
             <th>Cuota</th>
             <th>Progreso</th>
             <th>Próx. Vencimiento</th>
-            <th>Detalle</th>
+            <th>Acciones</th>
           </tr>
         </thead>
         <tbody>
@@ -91,9 +93,12 @@
                 <span class="badge badge-danger"><?php echo (int) $al->pending_quotas; ?> pend.</span>
               </td>
               <td><?php echo html_escape($al->next_due_date ?: '-'); ?></td>
-              <td>
+              <td class="text-nowrap">
+                <a href="<?php echo site_url('admin/payments/edit?dni=' . urlencode($al->dni)); ?>" class="btn btn-sm btn-primary mr-1">
+                  <i class="fas fa-hand-holding-usd fa-sm"></i> Cobrar
+                </a>
                 <a href="<?php echo site_url('admin/loans/view/' . (int) $al->id); ?>" class="btn btn-sm btn-secondary" data-toggle="ajax-modal">
-                  <i class="fas fa-eye fa-sm"></i> Ver cuotas
+                  <i class="fas fa-eye fa-sm"></i> Cuotas
                 </a>
               </td>
             </tr>

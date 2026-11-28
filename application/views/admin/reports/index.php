@@ -6,9 +6,9 @@
   <div class="card-body">
 
     <div class="form-row">
-      <div class="form-group col-4">
+      <div class="form-group col-12 col-md-4">
 
-        <label class="small mb-1" for="exampleFormControlSelect2">Tipo de moneda</label>
+        <label class="small mb-1" for="coin_type">Tipo de moneda</label>
         <select class="form-control" id="coin_type" name="coin_type">
           <option value="0"> Seleccionar moneda</option>
           <?php foreach ($coins as $c): ?>

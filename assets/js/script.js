@@ -209,7 +209,13 @@ $(document).ready(function() {
           "bPaginate": false,
           "scrollY": '50vh',
           "scrollCollapse": true,
-          "aaData": data[0]
+          "aaData": data[0],
+          "language": {
+            "search": "Filtrar cuotas:",
+            "info": "Mostrando _TOTAL_ cuotas",
+            "infoEmpty": "Sin cuotas",
+            "zeroRecords": "No se encontraron cuotas"
+          }
         });
       }
     });
@@ -223,6 +229,11 @@ $(document).ready(function() {
   });
 
   $('#btn_buscar_c').click(callback_cobranza);
+
+  // Si viene un DNI precargado desde la vista de Ruta (?dni=...), buscar automáticamente
+  if ($('#dni_c').length && $.trim($('#dni_c').val()) !== '') {
+    callback_cobranza();
+  }
 
   $("#coin_type").change(function(){
     var coin_id = $("#coin_type").val();
