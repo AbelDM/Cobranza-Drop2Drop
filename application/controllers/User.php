@@ -23,8 +23,10 @@ class User extends CI_Controller {
       
       if ($this->user_m->login() == TRUE) {
         redirect($dashboard);
-      }else{
-        $this->session->set_flashdata('msg', 'Escribir correctamente su email o password');
+      } else {
+        if (!$this->session->flashdata('msg')) {
+          $this->session->set_flashdata('msg', 'Escribir correctamente su email o password');
+        }
         redirect('user/login', 'refresh');
       }
       

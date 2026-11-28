@@ -1,20 +1,19 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Payments extends CI_Controller {
+class Payments extends Admin_Controller {
 
   public function __construct()
   {
     parent::__construct();
     $this->load->model('payments_m');
     $this->load->library('form_validation');
-    $this->load->library('session');
-    $this->session->userdata('loggedin') == TRUE || redirect('user/login');
   }
 
   public function index()
   {
-    $data['payments'] = $this->payments_m->get_payments();
+    $allowed_routes = $this->get_allowed_route_ids();
+    $data['payments'] = $this->payments_m->get_payments($allowed_routes);
     $data['subview'] = 'admin/payments/index';
 
     $this->load->view('admin/_main_layout', $data);
@@ -29,7 +28,8 @@ class Payments extends CI_Controller {
   function ajax_searchCst() 
   {
     $dni = $this->input->post('dni');
-    $cst = $this->payments_m->get_searchCst($dni);
+    $allowed_routes = $this->get_allowed_route_ids();
+    $cst = $this->payments_m->get_searchCst($dni, $allowed_routes);
     $quota_data = '';
 
     if ($cst != null) {
@@ -57,6 +57,11 @@ class Payments extends CI_Controller {
       redirect('admin/payments/edit');
     }
 
+    if (!$this->can_access_route($loan->route_id)) {
+      $this->session->set_flashdata('msg_error', 'No tienes permiso para cobrar préstamos de una ruta que no te pertenece');
+      redirect('admin/payments/edit');
+    }
+
     $clean_quota_ids = array_values(array_filter(array_map('intval', $quota_ids), function ($id) {
       return $id > 0;
     }));
@@ -66,7 +71,7 @@ class Payments extends CI_Controller {
       redirect('admin/payments/edit');
     }
 
-    if (!$this->payments_m->pay_quotas($loan_id, $loan->customer_id, $clean_quota_ids)) {
+    if (!$this->payments_m->pay_quotas($loan_id, $loan->customer_id, $clean_quota_ids, $this->current_user_id())) {
       $this->session->set_flashdata('msg_error', 'Ocurrió un error al registrar el pago');
       redirect('admin/payments/edit');
     }

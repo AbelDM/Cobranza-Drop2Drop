@@ -27,11 +27,16 @@ class User_m extends MY_Model {
     ], TRUE);
 
     if (null !== $user) {
+      if (isset($user->status) && (int) $user->status !== 1) {
+        $this->session->set_flashdata('msg', 'Tu cuenta se encuentra desactivada. Contacta al Super Admin.');
+        return FALSE;
+      }
+
       $data = [
         'user_id' => $user->id,
         'first_name' => $user->first_name,
         'last_name' => $user->last_name,
-        'rol' => isset($user->rol) ? $user->rol : 'administrador',
+        'rol' => normalize_role(isset($user->rol) ? $user->rol : 'cobrador'),
         'loggedin' => TRUE
       ];
 

@@ -26,6 +26,8 @@
                 <b>Celular:</b> <?= html_escape($customer->mobile); ?>
                 <br>
                 <b>Teléfono:</b> <?= html_escape($customer->phone); ?>
+                <br>
+                <b>Ruta:</b> <?= html_escape(!empty($customer->route_name) ? $customer->route_name : 'Sin ruta'); ?>
                 <?php if (!empty($customer->ruc) || !empty($customer->business_name)): ?>
                   <br>
                   <b>RUC:</b> <?= html_escape($customer->ruc); ?>

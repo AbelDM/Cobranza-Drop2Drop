@@ -3,28 +3,40 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 class Reports_m extends CI_Model {
 
-  public function get_reportLoan($coin_id)
+  public function get_reportLoan($coin_id, $allowed_route_ids = NULL)
   {
     $coin_id = (int) $coin_id;
 
     $this->db->select('MAX(c.short_name) AS short_name, sum(l.credit_amount) as sum_credit');
     $this->db->join('coins c', 'c.id = l.coin_id', 'left');
     $this->db->where('l.coin_id', $coin_id);
+    if ($allowed_route_ids !== NULL) {
+      $this->db->where_in('l.route_id', $allowed_route_ids);
+    }
     $cr = $this->db->get('loans l')->row();
 
     $this->db->select('MAX(c.short_name) AS short_name, sum(TRUNCATE(l.credit_amount*(l.interest_amount/100) + l.credit_amount,2)) AS cr_interest');
     $this->db->join('coins c', 'c.id = l.coin_id', 'left');
     $this->db->where('l.coin_id', $coin_id);
+    if ($allowed_route_ids !== NULL) {
+      $this->db->where_in('l.route_id', $allowed_route_ids);
+    }
     $cr_interest = $this->db->get('loans l')->row();
 
     $this->db->select('MAX(c.short_name) AS short_name, sum(TRUNCATE(l.credit_amount*(l.interest_amount/100) + l.credit_amount,2)) AS cr_interestPaid');
     $this->db->join('coins c', 'c.id = l.coin_id', 'left');
     $this->db->where(['l.coin_id' => $coin_id, 'l.status' => 0]);
+    if ($allowed_route_ids !== NULL) {
+      $this->db->where_in('l.route_id', $allowed_route_ids);
+    }
     $cr_interestPaid = $this->db->get('loans l')->row();
 
     $this->db->select('MAX(c.short_name) AS short_name, sum(TRUNCATE(l.credit_amount*(l.interest_amount/100) + l.credit_amount,2)) AS cr_interestPay');
     $this->db->join('coins c', 'c.id = l.coin_id', 'left');
     $this->db->where(['l.coin_id' => $coin_id, 'l.status' => 1]);
+    if ($allowed_route_ids !== NULL) {
+      $this->db->where_in('l.route_id', $allowed_route_ids);
+    }
     $cr_interestPay = $this->db->get('loans l')->row();
 
     $credits = [$cr, $cr_interest, $cr_interestPaid, $cr_interestPay];
@@ -39,7 +51,7 @@ class Reports_m extends CI_Model {
     return $this->db->get('coins')->row(); 
   }
 
-  public function get_reportDates($coin_id, $start_date, $end_date)
+  public function get_reportDates($coin_id, $start_date, $end_date, $allowed_route_ids = NULL)
   {
     $this->db->select("id, date, credit_amount, interest_amount, num_fee, payment_m,
      (num_fee*fee_amount) AS total_int, status");
@@ -47,33 +59,42 @@ class Reports_m extends CI_Model {
     $this->db->where('coin_id', (int) $coin_id);
     $this->db->where('date >=', $start_date);
     $this->db->where('date <=', $end_date);
+    if ($allowed_route_ids !== NULL) {
+      $this->db->where_in('route_id', $allowed_route_ids);
+    }
 
     return $this->db->get()->result(); 
   }
 
-  public function get_reportCsts()
+  public function get_reportCsts($allowed_route_ids = NULL)
   {
     $this->db->select("id, dni, CONCAT(first_name, ' ',last_name) AS customer");
     $this->db->from('customers');
     $this->db->where('loan_status', 1);
+    if ($allowed_route_ids !== NULL) {
+      $this->db->where_in('route_id', $allowed_route_ids);
+    }
 
     return $this->db->get()->result(); 
   }
 
-  public function get_reportLC($customer_id)
+  public function get_reportLC($customer_id, $allowed_route_ids = NULL)
   {
     $this->db->select("l.*, CONCAT(c.first_name, ' ', c.last_name) AS customer_name, co.short_name, co.name");
     $this->db->from('loans l');
     $this->db->join('customers c', 'c.id = l.customer_id', 'left');
     $this->db->join('coins co', 'co.id = l.coin_id', 'left');
-    $this->db->where('l.customer_id', $customer_id);
+    $this->db->where('l.customer_id', (int) $customer_id);
+    if ($allowed_route_ids !== NULL) {
+      $this->db->where_in('l.route_id', $allowed_route_ids);
+    }
 
     return $this->db->get()->result(); 
   }
 
   public function get_reportLI($loan_id)
   {
-    $this->db->where('loan_id', $loan_id);
+    $this->db->where('loan_id', (int) $loan_id);
 
     return $this->db->get('loan_items')->result(); 
   }

@@ -1,6 +1,14 @@
 <div class="card shadow mb-4">
   <div class="card-header py-3"><?php echo empty($customer->first_name) ? 'Nuevo Cliente' : 'Editar Cliente'; ?></div>
   <div class="card-body">
+    <?php if ($this->session->flashdata('msg_error')): ?>
+      <div class="alert alert-danger alert-dismissible fade show text-center" role="alert">
+        <?= html_escape($this->session->flashdata('msg_error')) ?>
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+    <?php endif; ?>
     <?php if (validation_errors()) { ?>
       <div class="alert alert-danger alert-dismissible fade show" role="alert">
         <?php echo validation_errors('<li>', '</li>'); ?>
@@ -120,6 +128,21 @@
         <div class="form-group col-md-4">
           <label class="small mb-1" for="company">Empresa</label>
           <input class="form-control" id="company" type="text" name="company" value="<?php echo set_value('company', $this->input->post('company') ? $this->input->post('company') : $customer->company); ?>">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group col-md-6">
+          <label class="small mb-1" for="route_id">Ruta asignada</label>
+          <?php $selected_route = (string) set_value('route_id', (string) $customer->route_id); ?>
+          <select class="form-control" id="route_id" name="route_id" <?php echo has_role('jefe') ? 'required' : ''; ?>>
+            <option value="0">Seleccionar ruta</option>
+            <?php if (!empty($routes)): foreach ($routes as $rt): ?>
+              <option value="<?php echo (int) $rt->id; ?>" <?php echo ($selected_route === (string) $rt->id) ? 'selected' : ''; ?>>
+                <?php echo html_escape($rt->name . ($rt->cobrador_name ? ' - Cobrador: ' . $rt->cobrador_name : '')); ?>
+              </option>
+            <?php endforeach; endif; ?>
+          </select>
         </div>
       </div>
 

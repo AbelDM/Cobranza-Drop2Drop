@@ -46,12 +46,16 @@ class Loans_m extends MY_Model {
     )
   );
 
-  public function get_loans()
+  public function get_loans($allowed_route_ids = NULL)
   {
-    $this->db->select("l.id, CONCAT(c.first_name, ' ', c.last_name) AS customer, l.credit_amount, l.interest_amount, co.short_name, l.status");
+    $this->db->select("l.id, CONCAT(c.first_name, ' ', c.last_name) AS customer, l.credit_amount, l.interest_amount, co.short_name, l.status, r.name AS route_name");
     $this->db->from('loans l');
     $this->db->join('customers c', 'c.id = l.customer_id', 'left');
     $this->db->join('coins co', 'co.id = l.coin_id', 'left');
+    $this->db->join('routes r', 'r.id = l.route_id', 'left');
+    if ($allowed_route_ids !== NULL) {
+      $this->db->where_in('l.route_id', $allowed_route_ids);
+    }
     $this->db->order_by('l.id', 'desc');
 
     return $this->db->get()->result(); 
@@ -62,9 +66,12 @@ class Loans_m extends MY_Model {
     return $this->db->get('coins')->result(); 
   }
 
-  public function get_searchCst($dni)
+  public function get_searchCst($dni, $allowed_route_ids = NULL)
   {
     $this->db->where('dni', $dni);
+    if ($allowed_route_ids !== NULL) {
+      $this->db->where_in('route_id', $allowed_route_ids);
+    }
     return $this->db->get('customers')->row();
   }
 
@@ -96,18 +103,20 @@ class Loans_m extends MY_Model {
 
   public function get_loan($loan_id)
   {
-    $this->db->select("l.*, CONCAT(c.first_name, ' ', c.last_name) AS customer_name, co.short_name");
+    $this->db->select("l.*, CONCAT(c.first_name, ' ', c.last_name) AS customer_name, co.short_name, r.name AS route_name, CONCAT(u.first_name, ' ', u.last_name) AS cobrador_name");
     $this->db->from('loans l');
     $this->db->join('customers c', 'c.id = l.customer_id', 'left');
     $this->db->join('coins co', 'co.id = l.coin_id', 'left');
-    $this->db->where('l.id', $loan_id);
+    $this->db->join('routes r', 'r.id = l.route_id', 'left');
+    $this->db->join('users u', 'u.id = r.cobrador_id', 'left');
+    $this->db->where('l.id', (int) $loan_id);
 
     return $this->db->get()->row(); 
   }
 
   public function get_loanItems($loan_id)
   {
-    $this->db->where('loan_id', $loan_id);
+    $this->db->where('loan_id', (int) $loan_id);
 
     return $this->db->get('loan_items')->result(); 
   }

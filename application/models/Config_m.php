@@ -41,37 +41,63 @@ class Config_m extends MY_Model {
     )
   );
 
-  public function get_countCts()
+  public function get_countCts($allowed_route_ids = NULL)
   {
     $this->db->select("count(*) as cantidad");
     $this->db->from('customers');
+    if ($allowed_route_ids !== NULL) {
+      $this->db->where_in('route_id', $allowed_route_ids);
+    }
 
     return $this->db->get()->row(); 
   }
 
-  public function get_countLoans()
+  public function get_countLoans($allowed_route_ids = NULL)
   {
     $this->db->select("count(*) as cantidad");
     $this->db->from('loans');
     $this->db->where('status', 1);
+    if ($allowed_route_ids !== NULL) {
+      $this->db->where_in('route_id', $allowed_route_ids);
+    }
 
     return $this->db->get()->row(); 
   }
 
-  public function get_countPaids()
+  public function get_countPaids($allowed_route_ids = NULL)
   {
     $this->db->select("count(*) as cantidad");
     $this->db->from('loans');
     $this->db->where('status', 0);
+    if ($allowed_route_ids !== NULL) {
+      $this->db->where_in('route_id', $allowed_route_ids);
+    }
 
     return $this->db->get()->row(); 
   }
 
-  public function get_countLC()
+  public function get_collectedToday($allowed_route_ids = NULL)
+  {
+    $this->db->select("COALESCE(SUM(li.fee_amount), 0) AS total");
+    $this->db->from('loan_items li');
+    $this->db->join('loans l', 'l.id = li.loan_id', 'inner');
+    $this->db->where('li.status', 0);
+    $this->db->where('DATE(li.pay_date) = CURDATE()', NULL, FALSE);
+    if ($allowed_route_ids !== NULL) {
+      $this->db->where_in('l.route_id', $allowed_route_ids);
+    }
+
+    return $this->db->get()->row();
+  }
+
+  public function get_countLC($allowed_route_ids = NULL)
   {
     $this->db->select("c.name, c.short_name, count(l.id) as total");
     $this->db->from('loans l');
     $this->db->join('coins c', 'c.id = l.coin_id', 'left');
+    if ($allowed_route_ids !== NULL) {
+      $this->db->where_in('l.route_id', $allowed_route_ids);
+    }
     $this->db->group_by('l.coin_id, c.name, c.short_name');
 
     return $this->db->get()->result(); 

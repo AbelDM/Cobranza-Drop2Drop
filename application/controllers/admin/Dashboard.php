@@ -1,27 +1,28 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Dashboard extends CI_Controller {
+class Dashboard extends Admin_Controller {
 
   public function __construct()
   {
     parent::__construct();
     $this->load->model('config_m');
-    $this->load->library('session');
-    $this->session->userdata('loggedin') == TRUE || redirect('user/login');
   }
 
   public function index()
   {
-    $data['qCts'] = $this->config_m->get_countCts();
-    $data['qLoans'] = $this->config_m->get_countLoans();
-    $data['qPaids'] = $this->config_m->get_countPaids();
+    $allowed_routes = $this->get_allowed_route_ids();
 
-    $count_lc = $this->config_m->get_countLC();
+    $data['qCts'] = $this->config_m->get_countCts($allowed_routes);
+    $data['qLoans'] = $this->config_m->get_countLoans($allowed_routes);
+    $data['qPaids'] = $this->config_m->get_countPaids($allowed_routes);
+    $data['collectedToday'] = $this->config_m->get_collectedToday($allowed_routes);
+
+    $count_lc = $this->config_m->get_countLC($allowed_routes);
 
     $data_lc = [];
  
-    foreach($count_lc as $row) {
+    foreach ($count_lc as $row) {
       $data_lc['label'][] = $row->name;
       $data_lc['data'][] = (int) $row->total;
     }

@@ -46,6 +46,7 @@
     <!-- Nav Item - User Information -->
     <li class="nav-item dropdown no-arrow">
       <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+        <span class="badge <?php echo role_badge_class(current_role()); ?> mr-2 d-none d-md-inline"><?php echo role_label(current_role()); ?></span>
         <span class="mr-2 d-none d-lg-inline text-gray-600 small"><?php echo html_escape($this->session->userdata('first_name'). ' '.$this->session->userdata('last_name')); ?></span>
         <img class="img-profile rounded-circle" src="<?php echo base_url('assets/img/undraw_profile.svg'); ?>">
       </a>

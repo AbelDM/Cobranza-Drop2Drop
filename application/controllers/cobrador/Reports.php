@@ -1,15 +1,14 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Reports extends CI_Controller {
+class Reports extends Admin_Controller {
 
   public function __construct()
   {
     parent::__construct();
+    $this->require_roles(['super_admin', 'jefe']);
     $this->load->model('coins_m');
     $this->load->model('reports_m');
-    $this->load->library('session');
-    $this->session->userdata('loggedin') == TRUE || redirect('user/login');
   }
 
   public function index()
@@ -22,7 +21,8 @@ class Reports extends CI_Controller {
 
   public function ajax_getCredits($coin_id)
   {
-    $data['credits'] = $this->reports_m->get_reportLoan($coin_id);
+    $allowed_routes = $this->get_allowed_route_ids();
+    $data['credits'] = $this->reports_m->get_reportLoan((int) $coin_id, $allowed_routes);
 
     echo json_encode($data);
   }
@@ -68,7 +68,8 @@ class Reports extends CI_Controller {
 
     $pdf->WriteHTML($html);
 
-    $reportsDates = $this->reports_m->get_reportDates((int) $coin_id, $start_d, $end_d);
+    $allowed_routes = $this->get_allowed_route_ids();
+    $reportsDates = $this->reports_m->get_reportDates((int) $coin_id, $start_d, $end_d, $allowed_routes);
 
     $pdf->Ln(7);
     $pdf->SetFont('Arial','',10);
@@ -100,7 +101,8 @@ class Reports extends CI_Controller {
 
   public function customers()
   {
-    $data['customers'] = $this->reports_m->get_reportCsts();
+    $allowed_routes = $this->get_allowed_route_ids();
+    $data['customers'] = $this->reports_m->get_reportCsts($allowed_routes);
     $data['subview'] = 'admin/reports/customers';
     $this->load->view('admin/_main_layout', $data);
   }
@@ -109,9 +111,10 @@ class Reports extends CI_Controller {
   {
     require_once APPPATH.'third_party/fpdf183/html_table.php';
 
-    $reportCst = $this->reports_m->get_reportLC((int) $customer_id);
+    $allowed_routes = $this->get_allowed_route_ids();
+    $reportCst = $this->reports_m->get_reportLC((int) $customer_id, $allowed_routes);
     if (empty($reportCst)) {
-      show_error('No existen préstamos registrados para este cliente.', 404);
+      show_error('No existen préstamos registrados para este cliente en tus rutas permitidas.', 404);
     }
 
     $pdf = new PDF();

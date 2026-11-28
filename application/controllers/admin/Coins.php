@@ -1,15 +1,14 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Coins extends CI_Controller {
+class Coins extends Admin_Controller {
 
   public function __construct()
   {
     parent::__construct();
+    $this->require_roles(['super_admin']);
     $this->load->model('coins_m');
-    $this->load->library('session');
     $this->load->library('form_validation');
-    $this->session->userdata('loggedin') == TRUE || redirect('user/login');
   }
 
   public function index()
@@ -39,7 +38,7 @@ class Coins extends CI_Controller {
 
       $coin_data = $this->coins_m->array_from_post(['name','short_name', 'symbol', 'description']);
       
-      $this->coins_m->save($coin_data, $id);
+      $this->coins_m->save($coin_data, $id ? (int) $id : NULL);
 
       if ($id) {
         $this->session->set_flashdata('msg', 'Moneda editado correctamente');
