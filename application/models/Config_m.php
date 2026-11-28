@@ -102,6 +102,22 @@ class Config_m extends MY_Model {
 
     return $this->db->get()->result(); 
   }
+
+  public function get_last7DaysCollections($allowed_route_ids = NULL)
+  {
+    $this->db->select("DATE(li.pay_date) AS pay_day, COALESCE(SUM(li.fee_amount), 0) AS total");
+    $this->db->from('loan_items li');
+    $this->db->join('loans l', 'l.id = li.loan_id', 'inner');
+    $this->db->where('li.status', 0);
+    $this->db->where('DATE(li.pay_date) >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)', NULL, FALSE);
+    if ($allowed_route_ids !== NULL) {
+      $this->db->where_in('l.route_id', $allowed_route_ids);
+    }
+    $this->db->group_by('DATE(li.pay_date)');
+    $this->db->order_by('pay_day', 'asc');
+
+    return $this->db->get()->result();
+  }
 }
 
 /* End of file Config_m.php */
