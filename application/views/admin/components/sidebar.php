@@ -22,16 +22,16 @@
   <hr class="sidebar-divider">
 
   <li class="nav-item">
+    <a class="nav-link" href="<?php echo site_url('admin/loans'); ?>">
+      <i class="fas fa-fw fa-hand-holding-usd"></i>
+      <span>Prestamos activos</span></a>
+  </li>
+
+  <li class="nav-item">
     <a class="nav-link" href="<?php echo site_url('admin/customers'); ?>">
       <i class="fas fa-fw fa-user"></i>
       <span>Clientes</span></a>
   </li>  
-
-  <li class="nav-item">
-    <a class="nav-link" href="<?php echo site_url('admin/loans'); ?>">
-      <i class="fas fa-fw fa-hand-holding-usd"></i>
-      <span>Prestamos</span></a>
-  </li>
 
   <li class="nav-item">
     <a class="nav-link" href="<?php echo site_url('admin/payments'); ?>">

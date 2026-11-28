@@ -113,7 +113,7 @@ class Reports extends CI_Controller {
     $pdf->Ln(7);
     $pdf->Cell(0,0,'Historial #: - '.$reportCst[0]->customer_id,0,1,'C');
     $pdf->Ln(6);
-    $pdf->Cell(0,0,'Nombre del cliente - '.$reportCst[0]->customer_name,0,1,'C');
+    $pdf->Cell(0,0,'Nombre del cliente: '.$reportCst[0]->customer_name,0,1,'C');
     
     $pdf->Ln(8);
   
